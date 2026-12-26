@@ -1,0 +1,14 @@
+# build output
+/rafaterm
+*.o
+*.bin
+
+# generated, font, or WAD test files
+*.ANS
+*.WAD
+*.ttf
+/test.txt
+
+# editor and Python leftovers
+*.swp
+__pycache__/

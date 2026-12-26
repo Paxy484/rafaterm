@@ -1,0 +1,40 @@
+= RafaTERM
+:toc: macro
+
+image::image/image1.png[Memento Mori ENDOOM in RafaTERM.]
+
+_Figure 1: Memento Mori ENDOOM in RafaTERM, i love ENDOOM Art._
+
+So welcome to RafaTERM, another terminal emulator, this time, this one has no UTF-8 (i think), only ASCII and ANSI code
+
+NOTE: i used AI to make code but i tested for myself
+
+WARNING: **DO NOT PUT RAFATERM AS YOUR DEFAULT TERMINAL**
+
+toc::[]
+
+== What is it?
+
+RafaTERM is basically other terminal emulator, it uses "/bin/sh" as default and uses CP437 8x16 (Px437_IBM_VGA_8x16, see below for more info) and has no UTF-8 (i think), it surppots ANSI Codes, man, nano, ls, sl, cowsay, nyancat (but chunky)
+
+== What you CANT do right now
+
+You cant:
+
+* returning back and forward
+* you can backspace but if cursor pass the border, you cant do that anymore
+* you cant go behind to get other commands
+* basically, all sh limits
+* i know, i could make for BASH or ZSH but it will take more time, but for now, you get SH. HOWEVER, the next version will be surppot mksh!
+
+IMPORTANT: **this is not a promise**
+
+== How to Build
+
+you will need: Python3, python3-pil, a C99 complier, xxd, libutil and SDL2
+
+So clone the repo and type make or make all, and that it
+
+== License
+
+RafaTERM is licensed under MIT-0 (MIT No Attribution) with exception of programs inside of notice folder.
