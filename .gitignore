@@ -6,7 +6,6 @@
 # generated, font, or WAD test files
 *.ANS
 *.WAD
-*.ttf
 /test.txt
 
 # editor and Python leftovers

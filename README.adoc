@@ -1,5 +1,6 @@
 = RafaTERM
 :toc: macro
+:doctype: book
 
 image::image/image1.png[Memento Mori ENDOOM in RafaTERM.]
 
@@ -15,19 +16,13 @@ toc::[]
 
 == What is it?
 
-RafaTERM is basically other terminal emulator, it uses "/bin/sh" as default and uses CP437 8x16 (Px437_IBM_VGA_8x16, see below for more info) and has no UTF-8 (i think), it surppots ANSI Codes, man, nano, ls, sl, cowsay, nyancat (but chunky)
+RafaTERM is basically other terminal emulator, it uses "/bin/sh" as default (but it uses mksh if you have installed) and uses CP437 8x16 (Px437_IBM_VGA_8x16, see below for more info) and has no UTF-8 (i think), it surppots ANSI Codes, man, nano, ls, sl, cowsay, nyancat (but chunky)
+
+mksh is optional but it's nice shell
 
 == What you CANT do right now
 
-You cant:
-
-* returning back and forward
-* you can backspace but if cursor pass the border, you cant do that anymore
-* you cant go behind to get other commands
-* basically, all sh limits
-* i know, i could make for BASH or ZSH but it will take more time, but for now, you get SH. HOWEVER, the next version will be surppot mksh!
-
-IMPORTANT: **this is not a promise**
+No idea since i put surpport to mksh in 1.1.0 and even has mkshrc :/
 
 == How to Build
 
@@ -37,4 +32,8 @@ So clone the repo and type make or make all, and that it
 
 == License
 
-RafaTERM is licensed under MIT-0 (MIT No Attribution) with exception of programs inside of notice folder.
+RafaTERM is licensed under MIT-0 (MIT No Attribution) with exception of programs inside of notice folder, the "include/font.h" and Px437_IBM_VGA_8x16.ttf in root of project.
+
+SDL2 License: link:notice/SDL2/SDL2-LICENSE.txt[SDL2-LICENSE.txt]
+
+Px437_IBM_VGA_8x16.ttf/The-Ultimate-Oldschool-PC-Font License Text: link:notice/The-Ultimate-Oldschool-PC-Font/Oldschool-PC-Font-License.txt[Oldschool-PC-Font-License.txt]

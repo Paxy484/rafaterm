@@ -16,7 +16,7 @@
  */
 
 /* RafaTERM: an 80x25 CP437/ASCII terminal. C99 + SDL2. */
-#define _DEFAULT_SOURCE
+#define _DEFAULT_SOURCE // Dear Coder/programmer: Please do not delete this, thank you
 #define _NETBSD_SOURCE
 
 #include <errno.h>
@@ -41,12 +41,18 @@
 
 #define COLS 80
 #define ROWS 25
+// Context: IBM/DOS used 9x16 even it 8x16 so it can have crisp (crisp like crispy doom?)
+// 1 Pixel spacing between characters
 #define WIDTH (COLS * 9)
 #define HEIGHT (ROWS * 16)
 
 typedef struct { unsigned char ch, fg, bg; } Cell;
 
 /* VGA colors in ANSI order */
+// AKA, IBM Colors, DOS Colors, BBS Colors, now imagine 
+// if it was PLAYPAL lump colors in RafaTERM
+// Well, i never seen 256 colors program in terminal 
+// so i think it would waste of CPU trying to put 256 Colors
 static const uint32_t palette[16] = {
     0xFF000000, 0xFFAA0000, 0xFF00AA00, 0xFFAA5500,
     0xFF0000AA, 0xFFAA00AA, 0xFF00AAAA, 0xFFAAAAAA,
@@ -61,6 +67,10 @@ static int fg = 7, bg = 0, bold, reverse, invisible, altchars;
 static enum { NORMAL, ESC, CSI, CHARSET, OSC, OSC_ESC } state;
 static int params[16], nparams, private_seq;
 static unsigned char last_char = ' ';
+/* one save slot, shared by ESC 7 / ESC 8 and CSI s / CSI u */
+static struct {
+    int cx, cy, fg, bg, bold, reverse, invisible, altchars;
+} saved = { 0, 0, 7, 0, 0, 0, 0, 0 };
 static int pty = -1;
 /* selected cells, counted from the top left; -1 means no selection */
 static int sel_start = -1, sel_end = -1, selecting;
@@ -157,6 +167,32 @@ static int clamp(int v, int lo, int hi)
     return v < lo ? lo : v > hi ? hi : v;
 }
 
+static void save_cursor(void)
+{
+    saved.cx = cx;
+    saved.cy = cy;
+    saved.fg = fg;
+    saved.bg = bg;
+    saved.bold = bold;
+    saved.reverse = reverse;
+    saved.invisible = invisible;
+    saved.altchars = altchars;
+}
+
+/* ESC 8 restores the colors too, CSI u only the position */
+static void restore_cursor(int attributes)
+{
+    cx = saved.cx;
+    cy = saved.cy;
+    if (!attributes) return;
+    fg = saved.fg;
+    bg = saved.bg;
+    bold = saved.bold;
+    reverse = saved.reverse;
+    invisible = saved.invisible;
+    altchars = saved.altchars;
+}
+
 static void csi(unsigned char final)
 {
     int p = params[0], n = p ? p : 1;
@@ -206,6 +242,8 @@ static void csi(unsigned char final)
         for (int i = 0; i < n && i < COLS * ROWS; i++) put_char(last_char);
         break;
     case 'm': sgr(); break;
+    case 's': save_cursor(); break;
+    case 'u': restore_cursor(0); break;
     case 'n':
         if (p == 6) {
             snprintf(reply, sizeof reply, "\033[%d;%dR", cy + 1, cx + 1);
@@ -226,7 +264,10 @@ static void feed(unsigned char c)
         if (c == 27) state = ESC;
         else if (c == '\r') cx = 0;
         else if (c == '\n' || c == 11 || c == 12) newline();
-        else if (c == '\b') { if (cx > 0) cx--; }
+        else if (c == '\b') { /* goes back up a wrapped line, for sh */
+            if (cx > 0) cx--;
+            else if (cy > 0) { cx = COLS - 1; cy--; }
+        }
         else if (c == '\t') cx = clamp((cx / 8 + 1) * 8, 0, COLS - 1);
         else if (c == 0 || c == 7) break;
         else if (c >= 32 || altchars) put_char(c);
@@ -239,6 +280,8 @@ static void feed(unsigned char c)
             nparams = 1;
             private_seq = 0;
         } else if (c == ']') state = OSC;
+        else if (c == '7') save_cursor();
+        else if (c == '8') restore_cursor(1);
         else if (c == '(' || c == ')' || c == '*' || c == '+') state = CHARSET;
         break;
     case CSI:
@@ -356,11 +399,13 @@ static void key_down(SDL_Keysym k)
         { SDLK_UP, "\033[A" },       { SDLK_DOWN, "\033[B" },
         { SDLK_RIGHT, "\033[C" },    { SDLK_LEFT, "\033[D" },
         { SDLK_HOME, "\033[H" },     { SDLK_END, "\033[F" },
-        { SDLK_INSERT, "\033[L" },   { SDLK_DELETE, "\177" },
+        { SDLK_INSERT, "\033[L" },   { SDLK_DELETE, "\033[3~" },
         { SDLK_PAGEUP, "\033[5~" },  { SDLK_PAGEDOWN, "\033[6~" }
     };
 
     /* must come before the Ctrl handling, or Ctrl+Shift+C sends ^C */
+    // Or it will send you SIGINT
+
     if ((k.mod & KMOD_CTRL) && (k.mod & KMOD_SHIFT)) {
         if (k.sym == SDLK_c) { copy_selection(); return; }
         if (k.sym == SDLK_v) { paste(); return; }
@@ -385,6 +430,10 @@ static pid_t spawn_shell(void)
 {
     struct winsize ws = { ROWS, COLS, WIDTH, HEIGHT };
     pid_t pid = forkpty(&pty, NULL, NULL, &ws);
+    
+    // This is where Terminal builds Pandemonium
+    // like in Paradise Lost.
+    // Or DIS if you want Spider Mastermind.
 
     if (pid == 0) {
         struct termios t;
@@ -398,6 +447,8 @@ static pid_t spawn_shell(void)
         unsetenv("COLUMNS");
         unsetenv("LINES");
         unsetenv("COLORTERM");
+        /* exec only returns if it fails, so sh is the fallback */
+        execlp("mksh", "mksh", (char *)NULL);
         execl("/bin/sh", "sh", (char *)NULL);
         perror("execl");
         _exit(127);
@@ -433,6 +484,7 @@ int main(void)
         fprintf(stderr, "SDL_Init: %s\n", SDL_GetError());
         return 1;
     }
+    // This is actual Window that SDL2 creates after Shell Checker.
     SDL_Window *win = SDL_CreateWindow("RafaTERM", SDL_WINDOWPOS_CENTERED,
                                        SDL_WINDOWPOS_CENTERED, WIDTH, HEIGHT, 0);
     SDL_Renderer *ren = win ? SDL_CreateRenderer(win, -1, 0) : NULL;
