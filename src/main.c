@@ -391,6 +391,93 @@ static void paste(void)
     SDL_free(text);
 }
 
+// SCREENSHOTS.
+// This will use PCX.
+
+static void put_le16(unsigned char *p, int v)
+{
+    p[0] = (unsigned char)(v & 0xFF);
+    p[1] = (unsigned char)(v >> 8);
+}
+
+/* turn a pixel back into its palette index */
+static unsigned char color_index(uint32_t pixel)
+{
+    for (int i = 0; i < 16; i++)
+        if (palette[i] == pixel) return (unsigned char)i;
+    return 0;
+}
+
+static void write_pcx(FILE *f)
+{
+    unsigned char head[128] = { 0 };
+
+    head[0] = 0x0A;               /* PCX id */
+    head[1] = 5;                  /* version 3.0 */
+    head[2] = 1;                  /* RLE */
+    head[3] = 8;                  /* bits per pixel */
+    put_le16(head + 8, WIDTH - 1);   /* xmax, xmin and ymin are 0 */
+    put_le16(head + 10, HEIGHT - 1); /* ymax */
+    put_le16(head + 12, WIDTH);
+    put_le16(head + 14, HEIGHT);
+    head[65] = 1;                 /* one color plane */
+    put_le16(head + 66, WIDTH);   /* bytes per line, must be even */
+    put_le16(head + 68, 1);       /* color palette */
+    fwrite(head, 1, sizeof head, f);
+
+    for (int y = 0; y < HEIGHT; y++) {
+        const uint32_t *row = pixels + y * WIDTH;
+
+        /* runs never cross a scanline and hold at most 63 pixels */
+        for (int x = 0, run; x < WIDTH; x += run) {
+            for (run = 1; run < 63 && x + run < WIDTH; run++)
+                if (row[x + run] != row[x]) break;
+
+            unsigned char index = color_index(row[x]);
+            if (run > 1 || index >= 0xC0) fputc(0xC0 | run, f);
+            fputc(index, f);
+        }
+    }
+
+    /* 256 color palette at the end: we only use the first 16 */
+    fputc(0x0C, f);
+    for (int i = 0; i < 256; i++) {
+        uint32_t c = i < 16 ? palette[i] : 0;
+        fputc((int)((c >> 16) & 0xFF), f);
+        fputc((int)((c >> 8) & 0xFF), f);
+        fputc((int)(c & 0xFF), f);
+    }
+}
+
+/* save the window as the first free RAFA00.PCX to RAFA99.PCX */
+static void screenshot(void)
+{
+    // Sou um egocentrico do caralho e dou o meu próprio nome a alguns dos meus projetos
+    // Primeiro foi RPONG, RafaTERM e agora as images no RafaTERM
+    // Foda-se
+    char name[] = "RAFA00.PCX";
+
+    for (int i = 0; i < 100; i++) {
+        name[4] = (char)('0' + i / 10);
+        name[5] = (char)('0' + i % 10);
+
+        /* O_EXCL never overwrites an existing file */
+        int fd = open(name, O_WRONLY | O_CREAT | O_EXCL, 0644);
+        if (fd < 0) {
+            if (errno == EEXIST) continue;
+            break;
+        }
+        FILE *f = fdopen(fd, "wb");
+        if (!f) { close(fd); break; }
+        write_pcx(f);
+        int failed = ferror(f);
+        if (fclose(f) != 0 || failed) break;
+        fprintf(stderr, "screenshot: %s\n", name);
+        return;
+    }
+    fprintf(stderr, "screenshot: could not save %s\n", name);
+}
+
 static void key_down(SDL_Keysym k)
 {
     static const struct { SDL_Keycode key; const char *seq; } keys[] = {
@@ -409,6 +496,8 @@ static void key_down(SDL_Keysym k)
     if ((k.mod & KMOD_CTRL) && (k.mod & KMOD_SHIFT)) {
         if (k.sym == SDLK_c) { copy_selection(); return; }
         if (k.sym == SDLK_v) { paste(); return; }
+        // Screenshot key
+        if (k.sym == SDLK_s) { screenshot(); return; }
     }
     if (k.sym == SDLK_TAB) {
         send_str((k.mod & KMOD_SHIFT) ? "\033[Z" : "\t");
@@ -528,7 +617,14 @@ int main(void)
         if (!read_pty()) running = 0;
         render(ren, tex, (SDL_GetTicks() / 500) % 2 == 0);
     }
-
+    
+    // These API name sound
+    // Something you would see
+    // in Deathcore Video
+    // SDL should do
+    // SDL_RipAndTearTexture
+    // Next update
+    // I sound dad making dad joke
     SDL_DestroyTexture(tex);
     SDL_DestroyRenderer(ren);
     SDL_DestroyWindow(win);

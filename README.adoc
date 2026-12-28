@@ -20,9 +20,19 @@ RafaTERM is basically other terminal emulator, it uses "/bin/sh" as default (but
 
 mksh is optional but it's nice shell
 
+== Some things you can do
+Some things i do, that you can is
+You can use RafaTERM as ANSI Art viewer (that why there link:utils/endoom.py[endoom.py] in utils folder.).
+
+You can also use RafaTERM as BBS Client, you need GNU Screen, telnet, lrzsz for ZMODEM, BBS Server.
+
+You need to do Ctrl + A and type ":zmodem catch" to enable ZMODEM (or add to your ~/.screenrc)
+
+IMPORTANT: USE "telnet -8 [BBS-server] [port]" FOR BBS!! (and to make ZMODEM WORK!)
+
 == What you CANT do right now
 
-No idea since i put surpport to mksh in 1.1.0 and even has mkshrc :/
+No idea since i put surpport to mksh in 1.1.0 and mksh even has mkshrc support while Debian Almquist shell (DASH) dont even have one "dashrc" :/
 
 == How to Build
 
