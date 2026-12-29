@@ -10,7 +10,7 @@ So welcome to RafaTERM, another terminal emulator, this time, this one has no UT
 
 NOTE: i used AI to make code but i tested for myself
 
-WARNING: **DO NOT PUT RAFATERM AS YOUR DEFAULT TERMINAL**
+WARNING: **DO NOT PUT RAFATERM AS YOUR DEFAULT TERMINAL.** in fact, i use link:https://alacritty.org/[alacritty] and zsh as my daily driver
 
 toc::[]
 
@@ -30,13 +30,19 @@ You need to do Ctrl + A and type ":zmodem catch" to enable ZMODEM (or add to you
 
 IMPORTANT: USE "telnet -8 [BBS-server] [port]" FOR BBS!! (and to make ZMODEM WORK!)
 
+But it's best to use link:https://syncterm.bbsdev.net[SyncTERM] if you want stable BBS.
+
 == What you CANT do right now
 
 No idea since i put surpport to mksh in 1.1.0 and mksh even has mkshrc support while Debian Almquist shell (DASH) dont even have one "dashrc" :/
 
 == How to Build
 
-you will need: Python3, python3-pil, a C99 complier, xxd, libutil and SDL2
+you will need: Python3, python3-pil, a C99 complier, xxd, libutil and SDL2 and asciidoctor
+
+Python3, python3-pil and xxd are optional if you dont do "make font"
+
+This is same for AsciiDoctor if you dont do "make man".
 
 So clone the repo and type make or make all, and that it
 

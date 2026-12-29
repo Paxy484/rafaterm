@@ -478,6 +478,14 @@ static void screenshot(void)
     fprintf(stderr, "screenshot: could not save %s\n", name);
 }
 
+static SDL_Window *window;
+
+static void set_scale(int scale)
+{
+    SDL_RestoreWindow(window); /* a maximized window keeps its size */
+    SDL_SetWindowSize(window, WIDTH * scale, HEIGHT * scale);
+}
+
 static void key_down(SDL_Keysym k)
 {
     static const struct { SDL_Keycode key; const char *seq; } keys[] = {
@@ -498,6 +506,8 @@ static void key_down(SDL_Keysym k)
         if (k.sym == SDLK_v) { paste(); return; }
         // Screenshot key
         if (k.sym == SDLK_s) { screenshot(); return; }
+        if (k.sym == SDLK_1) { set_scale(1); return; }
+        if (k.sym == SDLK_2) { set_scale(2); return; }
     }
     if (k.sym == SDLK_TAB) {
         send_str((k.mod & KMOD_SHIFT) ? "\033[Z" : "\t");
@@ -574,9 +584,18 @@ int main(void)
         return 1;
     }
     // This is actual Window that SDL2 creates after Shell Checker.
+    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "0"); /* point sampling */
     SDL_Window *win = SDL_CreateWindow("RafaTERM", SDL_WINDOWPOS_CENTERED,
-                                       SDL_WINDOWPOS_CENTERED, WIDTH, HEIGHT, 0);
+                                       SDL_WINDOWPOS_CENTERED, WIDTH, HEIGHT,
+                                       SDL_WINDOW_RESIZABLE);
     SDL_Renderer *ren = win ? SDL_CreateRenderer(win, -1, 0) : NULL;
+    if (ren) {
+        /* whole-number scaling only, with black borders around it */
+        SDL_RenderSetLogicalSize(ren, WIDTH, HEIGHT);
+        SDL_RenderSetIntegerScale(ren, SDL_TRUE);
+        SDL_SetWindowMinimumSize(win, WIDTH, HEIGHT);
+        window = win;
+    }
     SDL_Texture *tex = ren ? SDL_CreateTexture(ren, SDL_PIXELFORMAT_ARGB8888,
         SDL_TEXTUREACCESS_STREAMING, WIDTH, HEIGHT) : NULL;
     if (!tex) {

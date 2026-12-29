@@ -1,0 +1,97 @@
+= rafaterm(1)
+Rafael Peixoto
+:doctype: manpage
+:manmanual: General Commands Manual
+:mansource: RafaTERM
+
+== NAME
+
+rafaterm - the shitty terminal i made in C99
+
+== SYNOPSIS
+
+RafaTERM is Code Page 437 Terminal Emulator that is from Ultimate OldSchool PC Font made by VileR.
+
+NOTE: i use AI to make code but i test it
+
+== DESCRIPTION
+
+RafaTERM is Code Page 437 Terminal Emulator that is from Ultimate OldSchool PC Font made by VileR, it is written in C99, it uses SDL2 for Window and it is 80x25 with 9x16 since that what IBM/DOS did back then.
+
+by default, it uses mksh(1) but if it not finds. it uses your "/bin/sh", it can be FreeBSD Shell or dash(1), it setups up "TERM=ansi" and "LC_ALL=C" in RafaTERM.
+
+== KEYBOARD SHORTCUTS
+
+Ctrl + Shift + S::
+
+Saves a screenshot of your terminal using PCX Format called _RAFA00.PCX_ to _RAFA99.PCX_
+
+Ctrl + Shift + C::
+
+Copy shit from your session
+
+WARNING: non-ASCII CP437 characters are replaced with `?`
+
+Ctrl + Shift + V::
+
+Paste shit.
+
+Ctrl + Shift + 2::
+
+Resizes window to 1440x800
+
+Ctrl + Shift + 1::
+
+Resizes to window to 720x400
+
+NOTE: this is default one.
+
+== MOUSE
+
+Left Click and Drag::
+
+Select shit from your session
+
+== ENVIRONMENT
+
+*rafaterm* overrides the following variables inside the child shell:
+
+*TERM*::
+Set to `ansi`.
+
+*LC_ALL*::
+Set to `C`.
+
+== ACKNOWLEDGMENTS
+
+VileR::
+
+For making the main font.
+
+Stephen [GNU] Hurd and Digital Man::
+
+For making SyncTERM.
+
+id Software::
+
+For making DOOM.
+
+AsciiDoctor Crew::
+
+For making AsciiDoctor.
+
+You::
+
+For using this program.
+
+== LICENSE
+
+RafaTERM is licensed under MIT-0 (MIT No Attribution) with exception of programs inside of notice folder, the "include/font.h" and Px437_IBM_VGA_8x16.ttf in root of project.
+
+SDL2 is licensed under ZLIB License
+
+The Ultimate Oldschool PC Font is licensed under CC-BY-SA 4.0.
+
+== SEE ALSO
+
+mksh(1), dash(1), telnet(1), screen(1), sdl2-config(1), syncterm(1), chocolate-doom(6), crispy-doom(6), dsda-doom(6), woof(6), deutex(6).
